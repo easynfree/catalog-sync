@@ -29,7 +29,7 @@ on:
       mode:
         description: '동기화 모드'
         type: choice
-        options: [incremental, full]
+        options: [incremental, full, category-images]
         default: incremental
 
 # 앞 실행이 안 끝났는데 겹치면 카페24를 두 배로 두드린다. 취소도 하지 않는다 —
@@ -114,6 +114,11 @@ jobs:
             if [ "$(jq -r '.ok' response.json)" != "true" ]; then
               echo "::error::동기화 응답이 ok=false 입니다: $(jq -r '.error // "unknown"' response.json)"
               exit 1
+            fi
+
+            if [ "${MODE}" = "category-images" ]; then
+              echo "완료 · 분류 이미지 $(jq -r '.categoryImageCount')건"
+              exit 0
             fi
 
             # lastError 는 치명적이지 않다 — 상세 일부가 실패해도 나머지는 저장된다.
