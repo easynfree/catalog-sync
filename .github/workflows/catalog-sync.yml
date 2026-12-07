@@ -21,9 +21,11 @@ on:
   schedule:
     # 증분 — 목록 3콜. 바뀐 상품이 없으면 그걸로 끝난다.
     - cron: '*/10 * * * *'
-    # 전체 — 카페24가 updated_date 를 안 올리는 변경(품목 재고 등)을 줍는다.
-    # 상품이 하루에 몇 번씩 바뀌지 않으므로 6시간이면 충분하다.
-    - cron: '17 */6 * * *'
+    # 전체 — 카페24가 updated_date 를 안 올리는 변경(판매상태·품목 재고 등)을 줍는다.
+    # 2026-12-07 부터 하루 한 번(KST 03:17). 6시간마다 상품 430건을 다 읽느라 하루 약 3,600콜,
+    # 카페24 호출의 절반 이상을 썼다. 그런 변경은 이제 상품 웹훅이 번호를 찍어 증분이 바로 읽는다
+    # (자사몰 ef:catalog:force-details). 웹훅이 놓친 것만 새벽에 줍는다.
+    - cron: '17 18 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -48,7 +50,7 @@ jobs:
           CATALOG_SYNC_URL: ${{ secrets.CATALOG_SYNC_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           # 어느 스케줄이 깨웠는지로 모드를 정한다. 손수 돌릴 때는 입력값.
-          MODE: ${{ inputs.mode || (github.event.schedule == '17 */6 * * *' && 'full' || 'incremental') }}
+          MODE: ${{ inputs.mode || (github.event.schedule == '17 18 * * *' && 'full' || 'incremental') }}
         run: |
           set -euo pipefail
 
